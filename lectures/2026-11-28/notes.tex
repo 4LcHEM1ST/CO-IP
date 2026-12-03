@@ -1,0 +1,464 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[russian]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{geometry,microtype,enumitem,xcolor,tikz,hyperref}
+\usetikzlibrary{arrows.meta}
+\definecolor{layerblue}{RGB}{31,91,145}
+\definecolor{layerorange}{RGB}{170,85,16}
+\geometry{left=25mm,right=20mm,top=22mm,bottom=24mm}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!55!black,citecolor=blue!45!black}
+\setlist{nosep}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{0.15em}
+\newtheorem{theorem}{Теорема}
+\newtheorem{proposition}{Утверждение}
+\theoremstyle{definition}
+\newtheorem{definition}{Определение}
+\theoremstyle{remark}
+\newtheorem*{remark}{Замечание}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\dist}{\operatorname{dist}_1}
+\DeclareMathOperator{\ind}{ind}
+\title{Операторы локального типа\\Устойчивость конечных сечений}
+\author{Конспект лекции}
+\date{28 ноября 2026 года}
+\begin{document}
+\maketitle
+
+\section{Завершение теоремы об обратном операторе}
+Работаем в $X=\ell^1(\ZZ^2)$. Для $U\subseteq\ZZ^2$ проектор $P_U$
+сохраняет координаты из $U$ и обнуляет остальные.
+Расстояние между множествами берётся в метрике
+$d_1(k,s)=|k_1-s_1|+|k_2-s_2|$. Напомним:
+\[
+ \varphi_A(t)=\sup_{\dist(U,V)>t}\norm{P_UAP_V},\qquad t\geq0.
+\]
+Эта функция измеряет наибольшее влияние между областями,
+удалёнными друг от друга больше чем на $t$.
+
+\begin{theorem}\label{th:inv}
+Если ограниченный линейный оператор $A:X\to X$ обратим, то
+при $n\in\NN$ и $t\geq0$
+\begin{equation}\label{eq:inv}
+ \boxed{\varphi_{A^{-1}}(t)\leq
+ \frac{\norm{A^{-1}}^2\norm{A}}{n}
+ +4\norm{A^{-1}}^2\varphi_A\!\left(\frac{t}{4n-1}\right).}
+\end{equation}
+\end{theorem}
+Здесь сохранён коэффициент $4$ из итоговой формулы этой лекции:
+три остатка возникают в разложении одной пары слоёв,
+ещё один --- при объединении всех пар.
+
+Для $r=\dist(U,V)>t$ положим $h=t/(4n-1)$ и выберем
+$h<\eta<r/(4n-1)$. Если $d(k)=\dist(\{k\},U)$, положим
+для $j=0,\ldots,n-1$
+\[
+ U_j=\{4j\eta<d\leq(4j+2)\eta\},\qquad
+ V_j=\{(4j+1)\eta<d\leq(4j+3)\eta\}.
+\]
+Каждое семейство состоит из непересекающихся слоёв;
+при $j\ne l$ имеем $\dist(U_j,V_l)>h$.
+\begin{center}
+\begin{tikzpicture}[x=.85cm,y=.62cm,>=Stealth,font=\small]
+ \draw[->,gray] (-.3,0)--(12.5,0) node[right] {$d/\eta$};
+ \foreach \k in {0,...,11} {
+  \draw[gray] (\k,.06)--(\k,-.06) node[below,font=\scriptsize] {$\k$};
+ }
+ \foreach \j in {0,1,2} {
+  \pgfmathtruncatemacro{\a}{4*\j}
+  \pgfmathtruncatemacro{\b}{4*\j+2}
+  \pgfmathtruncatemacro{\c}{4*\j+1}
+  \pgfmathtruncatemacro{\e}{4*\j+3}
+  \draw[layerblue,line width=2pt] (\a,1.8)--(\b,1.8)
+    node[midway,above=3pt] {$U_{\j}$};
+  \draw[layerblue,fill=white] (\a,1.8) circle (2pt);
+  \fill[layerblue] (\b,1.8) circle (2pt);
+  \draw[layerorange,line width=2pt] (\c,.5)--(\e,.5)
+    node[midway,above=3pt] {$V_{\j}$};
+  \draw[layerorange,fill=white] (\c,.5) circle (2pt);
+  \fill[layerorange] (\e,.5) circle (2pt);
+ }
+ \draw[densely dashed,gray] (12,-.05)--(12,2.15);
+ \node[above] at (12,2.15) {$r/\eta$};
+\end{tikzpicture}\\[2pt]
+\small Три пары слоёв: $U_j$ и $V_j$ перекрываются внутри пары;\par
+\small пустая точка --- граница исключена, закрашенная --- включена.
+\end{center}
+
+\newpage
+\section{От пар слоёв к общей оценке}
+Обозначим $B=A^{-1}$, $T=P_UBP_V$. Разложение предыдущей лекции
+для каждой пары слоёв даёт
+\begin{equation}\label{eq:layer}
+ T=-P_UBP_{U_j}AP_{V_j}BP_V+E_j,\qquad
+ \norm{E_j}\leq3\norm{B}^2\varphi_A(h).
+\end{equation}
+Минус возникает при замене проектора на $I$ минус проектор дополнения;
+в одной из начальных строк рукописи он пропущен.
+
+Положим $U_* =\bigcup_j U_j$, $V_* =\bigcup_j V_j$ и
+\[
+ D=\sum_{j=0}^{n-1}P_{U_j}AP_{V_j}.
+\]
+Произведение проекторов объединённых областей включает также
+\emph{перекрёстные} взаимодействия разных пар:
+\[
+ P_{U_*}AP_{V_*}=D+R,\qquad
+ R=\sum_{j=0}^{n-1}P_{U_j}AP_{V_*\setminus V_j}.
+\]
+\begin{center}
+\begin{tikzpicture}[x=.85cm,y=.68cm,>=Stealth,font=\small]
+ \draw[->,gray] (0,0)--(12,0) node[right] {$d/\eta$};
+ \foreach \k in {1,3,4,5,6,7,9,11} {
+  \draw[gray] (\k,.06)--(\k,-.06) node[below,font=\scriptsize] {$\k$};
+ }
+ \draw[layerblue,line width=2pt] (4,1.85)--(6,1.85)
+   node[midway,above=3pt] {$U_1$};
+ \draw[layerblue,fill=white] (4,1.85) circle (2pt);
+ \fill[layerblue] (6,1.85) circle (2pt);
+ \foreach \a/\b/\j in {1/3/0,9/11/2} {
+  \draw[layerorange,line width=2pt] (\a,.55)--(\b,.55)
+    node[midway,above=3pt] {$V_{\j}$};
+  \draw[layerorange,fill=white] (\a,.55) circle (2pt);
+  \fill[layerorange] (\b,.55) circle (2pt);
+ }
+ \draw[gray,dashed,line width=1pt] (5,.55)--(7,.55)
+   node[midway,above=3pt] {$V_1$};
+ \draw[gray,fill=white] (5,.55) circle (2pt);
+ \fill[gray] (7,.55) circle (2pt);
+ \draw[<->] (3,2.1)--(4,2.1) node[midway,above=3pt,font=\scriptsize] {$\eta>h$};
+ \draw[<->] (6,2.1)--(9,2.1) node[midway,above=3pt,font=\scriptsize] {$3\eta>h$};
+ \draw[densely dotted,gray] (3,.6)--(3,2.15);
+ \draw[densely dotted,gray] (9,.6)--(9,2.15);
+\end{tikzpicture}\\[2pt]
+\small Перекрёстные блоки: $U_1$ отделён от $V_0$ и $V_2$;\par
+\small свой слой $V_1$ не входит в $V_*\setminus V_1$.
+\end{center}
+Так как $\dist(U_j,V_*\setminus V_j)>h$, получаем
+\[
+ \norm{R}\leq n\varphi_A(h),\qquad
+ \norm{D}\leq\norm{A}+n\varphi_A(h).
+\]
+Суммируя~\eqref{eq:layer} по $j$, имеем
+\begin{align*}
+ nT&=-P_UBDBP_V+\sum_jE_j,\\
+ n\norm{T}&\leq\norm{B}^2\norm{A}
+       +n\norm{B}^2\varphi_A(h)+3n\norm{B}^2\varphi_A(h).
+\end{align*}
+Деление на $n$ и супремум по $U,V$ дают~\eqref{eq:inv}.
+В формуле для суммы обязательно присутствует $nT$, а не $T$.
+
+\begin{remark}
+В лекции от 21 ноября было добавлено другое завершение через
+аддитивность нормы в $\ell^1$, дающее коэффициент $3$.
+Здесь разобран ход доказательства из новой рукописи, дающий $4$.
+Для вывода о локальном типе достаточно любой из этих оценок.
+\end{remark}
+
+\newpage
+\section{Алгебра операторов локального типа}
+\begin{definition}
+Ограниченный линейный оператор $A$ называется \emph{оператором
+локального типа}, если $\varphi_A(t)\to0$ при $t\to\infty$.
+В предыдущем конспекте это свойство называлось квазилокальностью.
+\end{definition}
+Это равномерное ослабление влияния на больших расстояниях,
+а не требование конечного размера маски.
+
+Обозначим класс таких операторов через $\mathcal L$.
+Из свойств $\varphi$ следуют
+\begin{gather*}
+ A\in\mathcal L\ \Longrightarrow\ \alpha A\in\mathcal L,\\
+ A,C\in\mathcal L\ \Longrightarrow\ A+C,\ AC\in\mathcal L.
+\end{gather*}
+Для произведения используем оценку предыдущей лекции
+\[
+ \varphi_{AC}(t)\leq\norm{A}\varphi_C(t/2)
+                         +\norm{C}\varphi_A(t/2)\longrightarrow0.
+\]
+Единица также принадлежит $\mathcal L$, поскольку $P_UIP_V=0$
+при $\dist(U,V)>0$. Итак, $\mathcal L$ --- подалгебра
+алгебры всех ограниченных операторов на $X$.
+
+\textbf{Обратный оператор.} Пусть $A\in\mathcal L$ обратим
+и задано $\varepsilon>0$. Сначала выберем $n$ так, чтобы
+\[
+ \frac{\norm{A^{-1}}^2\norm{A}}{n}<\frac\varepsilon2.
+\]
+При этом \emph{фиксированном} $n$ возьмём $t$ достаточно большим,
+чтобы второе слагаемое в~\eqref{eq:inv} было меньше
+$\varepsilon/2$. Следовательно, $A^{-1}\in\mathcal L$.
+
+\begin{definition}
+Подалгебра называется \emph{насыщенной}, если вместе с каждым
+её элементом, обратимым в объемлющей алгебре, она содержит
+и обратный к нему. Таким образом, $\mathcal L$ насыщенна.
+\end{definition}
+Это не означает, что все элементы $\mathcal L$ обратимы.
+
+\begin{remark}[Дополнение: замкнутость по норме]
+Если $A_m\in\mathcal L$ и $\norm{A_m-A}\to0$, то
+\[
+ \varphi_A(t)\leq\norm{A-A_m}+\varphi_{A_m}(t).
+\]
+Сначала фиксируем достаточно большое $m$, затем увеличиваем $t$.
+Получаем $A\in\mathcal L$. Следовательно, $\mathcal L$ является
+замкнутой подалгеброй; этот короткий вывод добавлен при оформлении.
+\end{remark}
+
+\newpage
+\section{Свёртки: локальность через хвост ядра}
+Пусть $a\in\ell^1(\ZZ^2)$ и
+\[
+ (Ax)_k=\sum_{l\in\ZZ^2}a_{k-l}x_l,
+ \qquad \norm{A}=\sum_k|a_k|.
+\]
+Введём \emph{хвост}, а не центральное усечение ядра:
+\[
+ a_k^{>t}=\begin{cases}a_k,&d_1(k,0)>t,\\0,&d_1(k,0)\leq t,\end{cases}
+ \qquad A_{>t}x=a^{>t}*x.
+\]
+При $\dist(U,V)>t$ индексы $k\in U$, $l\in V$ удовлетворяют
+$d_1(k-l,0)>t$. Поэтому
+\[
+ P_UAP_V=P_UA_{>t}P_V,
+\]
+и
+\begin{equation}\label{eq:tail}
+ \boxed{\varphi_A(t)\leq\norm{A_{>t}}
+       =\sum_{d_1(k,0)>t}|a_k|\longrightarrow0.}
+\end{equation}
+Таким образом, всякая свёртка с абсолютно суммируемым ядром
+имеет локальный тип.
+
+\begin{remark}[Конечная маска и её размер]
+Если ядро равно нулю вне радиуса $R$, то $\varphi_A(t)=0$ при $t\geq R$.
+В частности, маска $3\times3$ с центром в нуле имеет радиус
+не более $2$ в используемой метрике $d_1$.
+У Гонсалеса--Вудса приведена нормированная маска
+\cite[\S\,3.5.1, с.~195--196]{GW2012}
+\[
+ w=\frac1{16}\begin{pmatrix}1&2&1\\2&4&2\\1&2&1\end{pmatrix},
+ \qquad \sum_k w_k=1.
+\]
+Нормировка сохраняет постоянную яркость там, где маска целиком
+накладывается на изображение; нулевое продолжение у границы
+может создавать тёмный бордюр \cite[с.~198]{GW2012}.
+Малый размер маски сам по себе не гарантирует обратимость фильтра.
+\end{remark}
+
+\textbf{Дополнение: как выбирать радиус усечения.}
+Для $a^{\leq R}=a-a^{>R}$ и $A^{\leq R}x=a^{\leq R}*x$
+\[
+ \norm{A-A^{\leq R}}=\sum_{d_1(k,0)>R}|a_k|,
+ \qquad
+ \norm{Ax-A^{\leq R}x}_1\leq
+ \left(\sum_{d_1(k,0)>R}|a_k|\right)\norm{x}_1.
+\]
+Это собственный вывод из оценки нормы свёртки: заданная допустимая
+ошибка определяет, какой хвост ядра можно отбросить.
+
+\newpage
+\section{Проекторы, сжатия и нелокальный пример}
+\textbf{Координатные проекторы.} Для любого $W\subseteq\ZZ^2$
+\[
+ \varphi_{P_W}(t)=0\quad(t\geq0),
+\]
+поскольку при $\dist(U,V)>t\geq0$ множества $U,V$ не пересекаются
+и $P_UP_WP_V=0$. Поэтому из $A\in\mathcal L$ следует
+$P_WAP_W\in\mathcal L$.
+
+\textbf{Обратимость сжатия.} Обратный берётся на
+$X_W=P_WX$, а не на всём $X$.
+Если $C=(P_WAP_W)|_{X_W}$ обратим, то его обратный,
+продолженный нулём вне $W$, также имеет локальный тип.
+Для строгого обоснования рассмотрим
+\[
+ \widetilde A=P_WAP_W+(I-P_W),\qquad
+ \widetilde A^{-1}=C^{-1}P_W+(I-P_W).
+\]
+Оператор $\widetilde A$ принадлежит $\mathcal L$ и обратим на $X$;
+насыщенность даёт требуемое утверждение для $C^{-1}P_W$.
+
+\textbf{Отражение относительно начала координат.}
+Пусть $(Jx)_k=x_{-k}$. Это изометрия: $\norm{J}=1$, $J^2=I$.
+Возьмём $U=\{(m,0)\}$ и $V=\{(-m,0)\}$, где $2m>t$.
+Тогда $\dist(U,V)=2m$, но
+\[
+ \norm{P_UJP_V}=1\quad\Longrightarrow\quad
+ \boxed{\varphi_J(t)=1\text{ для всех }t\geq0.}
+\]
+Следовательно, даже обратимый оператор может не иметь локального типа.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.85cm,>=Stealth,font=\small]
+ \draw[->,gray] (-3.9,0)--(3.9,0) node[right] {$k_1$};
+ \draw[->,gray] (0,-.3)--(0,1.5) node[above] {$k_2$};
+ \node[below left] at (0,0) {$0$};
+ \fill[layerorange] (-2.8,0) circle (2.5pt);
+ \fill[layerblue] (2.8,0) circle (2.5pt);
+ \node[above left,layerorange] at (-2.8,0) {$V=\{(-m,0)\}$};
+ \node[above right,layerblue] at (2.8,0) {$U=\{(m,0)\}$};
+ \draw[->,thick,layerblue] (-2.8,.2) .. controls (-2,1.55) and (2,1.55) .. (2.8,.2);
+ \node[fill=white,inner sep=2pt] at (0,1.15) {$J\delta_{(-m,0)}=\delta_{(m,0)}$};
+ \draw[gray,densely dotted] (-2.8,-.1)--(-2.8,-.65);
+ \draw[gray,densely dotted] (2.8,-.1)--(2.8,-.65);
+ \draw[<->] (-2.8,-.6)--(2.8,-.6) node[midway,below] {$\dist(U,V)=2m>t$};
+\end{tikzpicture}\\[2pt]
+\small Отражение переносит единичный импульс на сколь угодно большое расстояние.
+\end{center}
+\begin{remark}
+Здесь речь о бесконечной решётке. На одном фиксированном конечном
+изображении при $t$ больше его диаметра дальних блоков уже нет.
+Для семейства растущих изображений содержательна равномерная
+оценка по размеру. Этот нюанс добавлен при оформлении.
+Рассуждения о локальном типе применимы также к $\ell^1(\ZZ^d)$
+при любом фиксированном конечном $d$; следующий критерий --- одномерный.
+\end{remark}
+
+\newpage
+\section{Конечные сечения одномерной свёртки}
+Рассмотрим теперь $\ell^1(\ZZ)$,
+$P_n=P_{\{1,\ldots,n\}}$ и $a\in\ell^1(\ZZ)$.
+Сжатие $T_n(a)=(P_nAP_n)|_{P_nX}$ имеет матрицу Тёплица:
+\[
+ T_n(a)=(a_{i-j})_{i,j=1}^n
+ =\begin{pmatrix}
+ \color{layerblue}a_0&\color{layerorange}a_{-1}&a_{-2}&\cdots&a_{1-n}\\
+ a_1&\color{layerblue}a_0&\color{layerorange}a_{-1}&\cdots&a_{2-n}\\
+ a_2&a_1&\color{layerblue}a_0&\cdots&a_{3-n}\\
+ \vdots&\vdots&\vdots&\ddots&\vdots\\
+ a_{n-1}&a_{n-2}&a_{n-3}&\cdots&\color{layerblue}a_0
+ \end{pmatrix}.
+\]
+\begin{center}
+\small Матрица Тёплица: на главной диагонали --- $a_0$,\par
+\small на соседней сверху --- $a_{-1}$; каждая диагональ постоянна.
+\end{center}
+Индексы крайних элементов согласованы с правилом $a_{i-j}$.
+
+\begin{theorem}[Критерий устойчивости]\label{th:toeplitz}
+Матрицы $T_n(a)$ обратимы при всех достаточно больших $n$ и
+$\sup_{n\geq N}\norm{T_n(a)^{-1}}_1<\infty$ тогда и только тогда, когда
+\[
+ \boxed{a(z)=\sum_{k\in\ZZ}a_kz^k\ne0\ (|z|=1),
+           \qquad \ind a=0.}
+\]
+Здесь $\ind a$ --- число оборотов ненулевой кривой
+$\theta\mapsto a(e^{i\theta})$ вокруг нуля.
+\end{theorem}
+Критерий приведён без доказательства, как в рукописи.
+Отдельной обратимости полной свёртки, то есть $a\ne0$ на окружности,
+для устойчивости конечных сечений недостаточно: важен индекс.
+
+\begin{remark}[Какому пространству соответствуют эти проекторы]
+На $\ell^1(\ZZ)$ проекторы $P_{\{1,\ldots,n\}}$ сильно сходятся
+к $P_{\NN}$, а не к $I$. Они приближают полуосевую задачу
+на $\ell^1(\NN)$. Для симметричных сечений $P_{\{-n,\ldots,n\}}$
+предел равен $I$; их матрицы после перенумерации равны $T_{2n+1}(a)$.
+Это уточнение необходимо для связи с общим проекционным методом.
+\end{remark}
+
+\newpage
+\section{Два примера, поясняющие критерий}
+\textit{Примеры добавлены при оформлении.}
+
+\subsection*{1. Сдвиг: ненулевого символа недостаточно}
+Для $(Sx)_k=x_{k-1}$ символ равен $a(z)=z$.
+На всей решётке $S$ обратим, но $\ind a=1$.
+В конечной матрице единицы стоят под главной диагональю:
+$T_n(z)e_n=0$, поэтому каждое сечение вырождено.
+Сдвиг имеет локальный тип, но это не устраняет потерю данных на границе.
+
+\subsection*{2. Сглаживание: конечная обратимость ещё не устойчивость}
+Возьмём трёхточечное среднее
+\[
+ (A_\beta x)_k=\beta x_{k-1}+(1-2\beta)x_k+\beta x_{k+1},
+ \quad 0\leq\beta\leq\tfrac14.
+\]
+Его символ
+\[
+ a_\beta(e^{i\theta})=1-2\beta+2\beta\cos\theta
+                    =1-4\beta\sin^2(\theta/2).
+\]
+\textbf{При $\beta<1/4$} символ положителен и имеет индекс нуль.
+Ряд Неймана для диагональной части и двух сдвигов даёт сразу,
+как для полного оператора, так и для всех сечений,
+\[
+ \norm{T_n(a_\beta)^{-1}}_1\leq\frac1{1-4\beta}.
+\]
+\textbf{При $\beta=1/4$} символ обращается в нуль при $\theta=\pi$.
+Тем не менее каждая конечная матрица
+\[
+ T_n=\frac14\operatorname{tridiag}(1,2,1)
+\]
+положительно определена. Подстановка векторов
+$v_j^{(k)}=\sin(jk\pi/(n+1))$ даёт её собственные значения
+\[
+ \lambda_k=\tfrac12+\tfrac12\cos\frac{k\pi}{n+1},\qquad
+ \lambda_{\min}=\sin^2\frac{\pi}{2(n+1)}>0.
+\]
+Из собственного вектора для $\lambda_{\min}$ в любой подчинённой норме
+\[
+ \norm{T_n^{-1}}_1\geq\lambda_{\min}^{-1}
+        \sim\frac{4(n+1)^2}{\pi^2}\longrightarrow\infty.
+\]
+Таким образом, все матрицы обратимы, но последовательность неустойчива.
+
+\textbf{Связь с учебником.} При $\beta=1/4$ маска равна
+$(1,2,1)/4$; её двумерное произведение даёт маску $3\times3$
+из \cite[рис.~3.32(б), с.~195]{GW2012}. Вычисление символа и
+роста норм обратных --- поясняющий пример этого конспекта.
+
+\newpage
+\section{Что учитывать при обработке изображений}
+\subsection*{Границы: матрица Тёплица и круговая свёртка}
+Матрица $T_n(a)$ соответствует нулевому продолжению и последующему
+обрезанию результата. При периодических границах возникает
+\emph{циркулянт}; его диагонализует ДПФ. Это разные задачи.
+Гонсалес--Вудс объясняют ошибки наложения периодов и способ вычислить
+обычную линейную свёртку через ДПФ \cite[\S\,4.6.6, с.~298--301]{GW2012}.
+Для изображения $M\times N$ и маски $p\times q$ достаточно
+дополнить массивы до размеров
+\[
+ L_1\geq M+p-1,\qquad L_2\geq N+q-1.
+\]
+После обратного ДПФ нужный фрагмент выбирают с учётом положения
+центра маски. Дополнение нулями позволяет верно \emph{применить}
+свёртку, но само по себе не превращает деление спектров в решение
+системы $T_n(a)x=b$ с обрезанным выходом.
+
+\subsection*{Локальность и устойчивость решают разные задачи}
+В частотной модели $G=HF+N$ инверсная фильтрация даёт
+\[
+ \widehat F=G/H=F+N/H.
+\]
+Даже если $H$ не обращается в нуль, малые $|H|$ усиливают шум
+\cite[\S\,5.7, с.~412]{GW2012}. В оценке~\eqref{eq:inv}
+это согласуется с присутствием $\norm{A^{-1}}^2$:
+убывание дальнего влияния не означает малую чувствительность к ошибкам.
+
+Винеровский фильтр учитывает спектры сигнала и шума; его часто
+применяемое приближение имеет вид
+\[
+ \widehat F=\frac{\overline H}{|H|^2+K}\,G,\qquad K>0
+ \quad\text{\cite[\S\,5.8, с.~414--416]{GW2012}}.
+\]
+Постоянная $K$ заменяет отношение спектральных мощностей шума
+и исходного изображения. Это компромисс между восстановлением
+деталей и подавлением шума, а не точное обращение исходного оператора.
+Статистические предпосылки и полная формула приведены в учебнике.
+
+\begin{thebibliography}{1}
+\bibitem{GW2012}
+Гонсалес~Р., Вудс~Р. \emph{Цифровая обработка изображений}.
+3-е изд., испр. и доп. М.: Техносфера, 2012. 1104~с.
+ISBN 978-5-94836-331-8.
+\end{thebibliography}
+\noindent\small Указаны печатные страницы; в местном PDF номер страницы
+просмотрщика на единицу больше. Теоремы о локальном типе и конечных
+сечениях относятся к лекции и не приписываются учебнику.
+\end{document}
