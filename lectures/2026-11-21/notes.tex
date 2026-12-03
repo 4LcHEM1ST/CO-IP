@@ -1,0 +1,426 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[russian]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{geometry,microtype,enumitem,xcolor,tikz,hyperref}
+\usetikzlibrary{arrows.meta}
+\definecolor{layerblue}{RGB}{31,91,145}
+\definecolor{layerorange}{RGB}{170,85,16}
+\geometry{left=25mm,right=20mm,top=22mm,bottom=24mm}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!55!black,citecolor=blue!45!black}
+\setlist{nosep}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{0.15em}
+\newtheorem{theorem}{Теорема}
+\newtheorem{proposition}{Утверждение}
+\theoremstyle{definition}
+\newtheorem{definition}{Определение}
+\theoremstyle{remark}
+\newtheorem*{remark}{Замечание}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\dist}{\operatorname{dist}_1}
+\title{Проекционные методы\\Локальность операторов и их обратных}
+\author{Конспект лекции}
+\date{21 ноября 2026 года}
+\begin{document}
+\maketitle
+
+\section{Критерий применимости проекционного метода}
+Пусть $X$ --- банахово пространство, $A:X\to X$ --- ограниченный
+обратимый линейный оператор, $P_n$ --- ограниченные линейные проекторы:
+$P_n^2=P_n$ и $P_nx\to x$ для каждого $x\in X$.
+Обозначим
+\[
+ X_n=P_nX,\qquad A_n=(P_nAP_n)|_{X_n}:X_n\to X_n.
+\]
+Точное уравнение $Ax=b$ заменяем приближённым:
+\[
+ A_nx_n=P_nb,\qquad x_n\in X_n.
+\]
+\emph{Применимость метода} означает: начиная с одного номера $N$
+приближённое уравнение однозначно разрешимо для всех $b\in X$,
+и $x_n\to A^{-1}b$ при каждом фиксированном $b$.
+
+\begin{theorem}\label{th:projection}
+Метод применим тогда и только тогда, когда для всех $n\geq N$
+операторы $A_n$ обратимы и
+\[
+ \sup_{n\geq N}\norm{A_n^{-1}}=:M<\infty.
+\]
+\end{theorem}
+\textbf{Необходимость.} Однозначная разрешимость даёт обратимость
+$A_n$ на $X_n$: каждый $y\in X_n$ имеет вид $P_nb$ (можно взять $b=y$).
+Рассмотрим операторы на \emph{одном} пространстве $X$:
+\[
+ S_n=A_n^{-1}P_n:X\to X,\qquad S_nb\to A^{-1}b.
+\]
+По теореме Банаха--Штейнгауза $\sup_{n\geq N}\norm{S_n}<\infty$.
+На $X_n$ имеем $S_ny=A_n^{-1}y$, поэтому
+$\norm{A_n^{-1}}\leq\norm{S_n}$. Это и даёт требуемую оценку.
+
+\begin{remark}
+Обратный к $P_nAP_n$ берётся только на $X_n$.
+На всём $X$ этот оператор при $P_n\ne I$ имеет ядро,
+содержащее $\ker P_n$, и не является обратимым.
+\end{remark}
+
+\newpage
+\section{Сходимость и оценка ошибки}
+\textbf{Достаточность в теореме~\ref{th:projection}.}
+Из $P_n\to I$ сильно и теоремы Банаха--Штейнгауза следует
+\[
+ C_P:=\sup_n\norm{P_n}<\infty.
+\]
+Пусть $x=A^{-1}b$. Поскольку $x_n-P_nx\in X_n$, получаем
+\begin{align*}
+ A_n(x_n-P_nx)&=P_nb-P_nAP_nx=P_nA(x-P_nx),\\
+ \norm{x_n-P_nx}&\leq M C_P\norm{A}\,\norm{x-P_nx}.
+\end{align*}
+Прибавляя $\norm{P_nx-x}$, приходим к оценке из рукописи:
+\begin{equation}\label{eq:error}
+ \boxed{\norm{x_n-x}\leq(1+MC_P\norm{A})\norm{(I-P_n)x}\longrightarrow0.}
+\end{equation}
+Ошибка решения контролируется ошибкой приближения $x$
+его проекцией. Запись $\norm{x_n-x}=O(\norm{(I-P_n)x})$
+не задаёт конкретной скорости по $n$: она зависит от самого $x$.
+
+\begin{remark}[Если правая часть содержит шум]
+Пусть вместо $b$ известна $b^\delta$, где
+$\norm{b^\delta-b}\leq\delta$, и $x_n^\delta=A_n^{-1}P_nb^\delta$.
+Из предыдущего доказательства непосредственно следует
+\[
+ \norm{x_n^\delta-x}
+ \leq(1+MC_P\norm{A})\norm{(I-P_n)x}+MC_P\delta.
+\]
+Это дополнительный вывод из лекции. Его прикладной смысл поясняет
+Гонсалес--Вудс: при инверсной фильтрации шум делится на передаточную
+функцию $H$, и малые значения $|H|$ сильно его усиливают
+\cite[\S\,5.7, с.~412]{GW2012}. Рост размера задачи сам по себе
+не устраняет шум; важна устойчивость обращения.
+\end{remark}
+
+\begin{remark}[Граница изображения]
+Для координатного $P_n$ сжатие $P_nAP_n$ означает нулевое
+продолжение входа и обрезание выхода. Зеркальное продолжение
+или повторение крайних пикселей задают другую модель
+\cite[\S\,3.4.2, с.~190]{GW2012}.
+При вычислении через ДПФ нужно учитывать круговую свёртку
+и дополнение нулями \cite[\S\,4.6.6, с.~298--301]{GW2012}.
+\end{remark}
+
+\newpage
+\section{Количественная оценка локальности}
+Теперь $X=\ell^1(\ZZ^2)$; $A$ --- произвольный ограниченный линейный
+оператор, не обязательно свёртка. Для $U\subseteq\ZZ^2$
+\[
+ (P_Ux)_k=\begin{cases}x_k,&k\in U,\\0,&k\notin U.\end{cases}
+ \qquad \norm{P_U}\leq1.
+\]
+Фиксируем расстояние
+$d_1(k,s)=|k_1-s_1|+|k_2-s_2|$ и
+$\dist(U,V)=\inf_{k\in U,s\in V}d_1(k,s)$.
+Для пустого множества соответствующий блок равен нулю.
+
+\begin{definition}
+\emph{Оценка локальности} оператора $A$ --- функция
+\[
+ \varphi_A(t)=\sup_{\dist(U,V)>t}\norm{P_UAP_V},\qquad t\geq0.
+\]
+Если $\varphi_A(t)\to0$ при $t\to\infty$, будем называть оператор
+\emph{квазилокальным}: влияние между далёкими областями равномерно мало.
+\end{definition}
+Само определение $\varphi_A$ не утверждает, что её предел равен нулю.
+Из свойств нормы сразу получаем
+\begin{gather*}
+ 0\leq\varphi_A(t)\leq\norm{A},\qquad
+ t_1<t_2\ \Longrightarrow\ \varphi_A(t_1)\geq\varphi_A(t_2),\\
+ \varphi_{\alpha A}(t)=|\alpha|\varphi_A(t),\qquad
+ \varphi_{A+B}(t)\leq\varphi_A(t)+\varphi_B(t).
+\end{gather*}
+\textbf{Произведение.} Имеет место оценка
+\begin{equation}\label{eq:product}
+ \boxed{\varphi_{AB}(t)\leq\norm{A}\,\varphi_B(t/2)
+             +\norm{B}\,\varphi_A(t/2).}
+\end{equation}
+При $r=\dist(U,V)>t$ возьмём
+$W=\{k:\dist(\{k\},U)\leq t/2\}$. Тогда
+$\dist(W,V)>t/2$ и $\dist(U,W^c)>t/2$.
+Разложение $I=P_W+P_{W^c}$ даёт
+\[
+ P_UABP_V=P_UAP_WBP_V+P_UAP_{W^c}BP_V.
+\]
+Оценим каждое слагаемое и возьмём супремум по $U,V$.
+\begin{center}
+\begin{tikzpicture}[x=1.3cm,y=.9cm,>=Stealth,font=\small]
+\filldraw[fill=layerblue!5,draw=layerblue,dashed,thick] (0,0) ellipse (1.8 and 1.1);
+\filldraw[fill=layerblue!15,draw=layerblue,thick] (0,0) ellipse (.8 and .5);
+\node at (0,0) {$U$};
+\node[layerblue] at (-1.05,.8) {$W$};
+\filldraw[fill=layerorange!12,draw=layerorange,thick] (4.1,0) ellipse (.75 and .65);
+\node at (4.1,0) {$V$};
+\draw[<->] (.85,0)--(1.75,0) node[midway,above=3pt,font=\scriptsize] {$t/2$};
+\draw[<->] (1.85,0)--(3.3,0) node[midway,above=3pt,font=\scriptsize] {$>t/2$};
+\draw[<->] (.8,-1.5)--(3.35,-1.5) node[midway,below,font=\scriptsize] {$\dist(U,V)=r>t$};
+\end{tikzpicture}\\[2pt]
+\small 1. Схема окрестности $W$: она отделяет $U$ от удалённой области $V$.
+\end{center}
+
+\begin{remark}[Связь с пространственными масками]
+Маска конечного радиуса $R$ не связывает пиксели на расстоянии
+больше $R$, поэтому $\varphi_A(t)=0$ при $t\geq R$.
+Это перевод схемы пространственной фильтрации
+\cite[\S\,3.4.1, с.~187--188]{GW2012} на язык лекции.
+Для свёртки с $a\in\ell^1(\ZZ^2)$ более общая оценка:
+$\varphi_A(t)\leq\sum_{d_1(k,0)>t}|a_k|\to0$.
+\end{remark}
+
+\newpage
+\section{Локальность обратного оператора}
+Пусть $A$ обратим на $\ell^1(\ZZ^2)$, $B=A^{-1}$.
+Основная идея: разбить промежуток между $U$ и $V$ на слои,
+выделить взаимодействия через большие зазоры и оценить их
+через $\varphi_A$.
+
+\begin{theorem}\label{th:inverse}
+Для $t\geq0$ и $n\in\NN$ справедлива оценка
+\begin{equation}\label{eq:inverse}
+ \boxed{\varphi_{A^{-1}}(t)
+ \leq \frac{\norm{A^{-1}}^2\norm{A}}{n}
+       +3\norm{A^{-1}}^2\varphi_A\!\left(\frac{t}{4n-1}\right).}
+\end{equation}
+В частности, если $A$ квазилокален, то $A^{-1}$ также квазилокален.
+\end{theorem}
+\textit{О границе записи.} На с.~4 рукописи в формулировке перед
+последним слагаемым записан коэффициент $1$, но на с.~6 сумма трёх
+остатков оценена с коэффициентом $3$. Ниже приводится оценка,
+следующая из этих трёх остатков. Завершение доказательства
+усреднением добавлено при оформлении: в исходнике этот шаг отсутствует.
+
+\subsection*{Одна группа слоёв}
+Пусть $r=\dist(U,V)>t$, $h=t/(4n-1)$.
+Обозначим $d(k)=\dist(\{k\},U)$. Выберем
+\[
+ 0\leq s_1<s_2<s_3<s_4<r,\qquad
+ s_2-s_1>h,\quad s_3-s_2>h,\quad s_4-s_3>h.
+\]
+Введём области:
+\[
+\begin{array}{ll}
+ W'=\{d\leq s_2\}, & W''=\{d\leq s_3\},\\[2pt]
+ U_1=\{s_1<d\leq s_3\}, & U_2=\{d\leq s_1\},\\[2pt]
+ V_1=\{s_2<d\leq s_4\}, & V_2=\{d>s_4\}.
+\end{array}
+\]
+Тогда $W''=U_1\sqcup U_2$, $(W')^c=V_1\sqcup V_2$ и
+\[
+ \dist((W'')^c,W')>h,\quad
+ \dist(W'',V_2)>h,\quad \dist(U_2,V_1)>h.
+\]
+Оценки следуют из неравенства
+$|d(k)-d(s)|\leq d_1(k,s)$.
+Слои $U_1$ и $V_1$ \emph{перекрываются}; требовать зазора
+между ними не нужно. Важно, что $V\cap W''=\varnothing$.
+\begin{center}
+\begin{tikzpicture}[x=1.3cm,y=.9cm,>=Stealth,font=\small]
+\draw[->,gray] (-.2,0)--(7.9,0) node[right] {$d$};
+\foreach \x/\lab in {0/0,1.5/s_1,3/s_2,4.5/s_3,6/s_4,7.4/r} {
+ \draw[gray] (\x,.06)--(\x,-.06) node[below,font=\scriptsize] {$\lab$};
+}
+\draw[layerblue,line width=2pt] (0,0.85)--(3,0.85) node[midway,above=4pt] {$ W' $};
+\draw[layerblue,fill=layerblue] (0,0.85) circle (2pt);
+\fill[layerblue] (3,0.85) circle (2pt);
+\draw[layerblue,line width=2pt] (0,1.9)--(4.5,1.9) node[midway,above=4pt] {$ W'' $};
+\draw[layerblue,fill=layerblue] (0,1.9) circle (2pt);
+\fill[layerblue] (4.5,1.9) circle (2pt);
+\foreach \a/\b in {1.5/3,3/4.5,4.5/6} {
+ \draw[<->] (\a,-.7)--(\b,-.7) node[midway,below,font=\scriptsize] {$>h$};
+}
+\end{tikzpicture}\\[2pt]
+\small 2. Четыре радиуса и три зазора; $V$ лежит при $d\geq r>s_4$.
+\end{center}
+
+\newpage
+\section{Разложение на главный блок и три остатка}
+Используем $BAB=B$ и последовательно вставляем координатные
+проекторы. Сначала
+\begin{align*}
+ P_UBP_V
+ &=P_UBABP_V\\
+ &=P_UBAP_{W'}BP_V
+       +P_UBAP_{(W')^c}BP_V\\
+ &=P_UBP_{W''}AP_{W'}BP_V+E_1.
+\end{align*}
+Второе слагаемое второй строки равно нулю, так как
+$BA=I$ и $P_UP_{(W')^c}=0$, а
+\[
+ E_1=P_UBP_{(W'')^c}AP_{W'}BP_V,
+ \qquad \norm{E_1}\leq\norm{B}^2\varphi_A(h).
+\]
+\begin{center}
+\begin{tikzpicture}[x=1.3cm,y=.9cm,>=Stealth,font=\small]
+\draw[->,gray] (-.2,0)--(7.9,0) node[right] {$d$};
+\foreach \x/\lab in {0/0,1.5/s_1,3/s_2,4.5/s_3,6/s_4,7.4/r} {
+ \draw[gray] (\x,.06)--(\x,-.06) node[below,font=\scriptsize] {$\lab$};
+}
+\draw[gray,line width=2pt] (0,0.8)--(1.5,0.8) node[midway,above=4pt] {$ U_1^{\text{черн.}} $};
+\draw[gray,fill=gray] (0,0.8) circle (2pt);
+\fill[gray] (1.5,0.8) circle (2pt);
+\draw[gray,line width=2pt] (1.5,0.8)--(4.5,0.8) node[midway,above=4pt] {$ U_2^{\text{черн.}} $};
+\draw[gray,fill=white] (1.5,0.8) circle (2pt);
+\fill[gray] (4.5,0.8) circle (2pt);
+\draw[red!65!black,thin] (-.1,.3)--(4.7,1.65);
+\draw[red!65!black,thin] (-.1,1.65)--(4.7,.3);
+\end{tikzpicture}\\[2pt]
+\small 3. Зачёркнутый вариант разбиения $W^{\prime\prime}$ из рукописи;\par\small в доказательстве не используется.
+\end{center}
+Заменяя $P_{W'}=I-P_{(W')^c}$ и используя $AB=I$, получаем
+\begin{align*}
+ P_UBP_{W''}AP_{W'}BP_V
+ &=-P_UBP_{W''}AP_{(W')^c}BP_V\\
+ &=-P_UBP_{W''}AP_{V_1}BP_V+E_2,
+\end{align*}
+поскольку $P_{W''}P_V=0$.
+\begin{center}
+\begin{tikzpicture}[x=1.3cm,y=.9cm,>=Stealth,font=\small]
+\draw[->,gray] (-.2,0)--(7.9,0) node[right] {$d$};
+\foreach \x/\lab in {0/0,1.5/s_1,3/s_2,4.5/s_3,6/s_4,7.4/r} {
+ \draw[gray] (\x,.06)--(\x,-.06) node[below,font=\scriptsize] {$\lab$};
+}
+\draw[layerblue,line width=2pt] (0,1.9)--(4.5,1.9) node[midway,above=4pt] {$ W'' $};
+\draw[layerblue,fill=layerblue] (0,1.9) circle (2pt);
+\fill[layerblue] (4.5,1.9) circle (2pt);
+\draw[layerorange,line width=2pt] (3,0.8)--(6,0.8) node[midway,above=4pt] {$ V_1 $};
+\draw[layerorange,fill=white] (3,0.8) circle (2pt);
+\fill[layerorange] (6,0.8) circle (2pt);
+\draw[layerorange,line width=2pt,->] (6,.8)--(7.7,.8) node[midway,above=4pt] {$V_2$};
+\fill[layerorange] (6,.8) circle (2pt);
+\draw[<->] (4.5,2.65)--(6,2.65) node[midway,above,font=\scriptsize] {$>h$};
+\draw[densely dotted,gray] (6,1)--(6,2.65);
+\end{tikzpicture}\\[2pt]
+\small 4. Внешняя область $(W')^c=V_1\sqcup V_2$; зазор между $W''$ и $V_2$ больше $h$.
+\end{center}
+Второй остаток равен
+\[
+ E_2=-P_UBP_{W''}AP_{V_2}BP_V,
+ \qquad \norm{E_2}\leq\norm{B}^2\varphi_A(h).
+\]
+\newpage
+\subsection*{Внутреннее разбиение и итог}
+Наконец, разбиваем $W''=U_1\sqcup U_2$:
+\begin{center}
+\begin{tikzpicture}[x=1.3cm,y=.9cm,>=Stealth,font=\small]
+\draw[->,gray] (-.2,0)--(7.9,0) node[right] {$d$};
+\foreach \x/\lab in {0/0,1.5/s_1,3/s_2,4.5/s_3,6/s_4,7.4/r} {
+ \draw[gray] (\x,.06)--(\x,-.06) node[below,font=\scriptsize] {$\lab$};
+}
+\draw[layerblue,line width=2pt] (0,0.85)--(1.5,0.85) node[midway,above=4pt] {$ U_2 $};
+\draw[layerblue,fill=layerblue] (0,0.85) circle (2pt);
+\fill[layerblue] (1.5,0.85) circle (2pt);
+\draw[layerblue,line width=2pt] (1.5,0.85)--(4.5,0.85) node[midway,above=4pt] {$ U_1 $};
+\fill[layerblue] (1.5,0.85) circle (2pt);
+\fill[layerblue] (4.5,0.85) circle (2pt);
+\draw[layerorange,line width=2pt] (3,1.95)--(6,1.95) node[midway,above=4pt] {$ V_1 $};
+\draw[layerorange,fill=white] (3,1.95) circle (2pt);
+\fill[layerorange] (6,1.95) circle (2pt);
+\draw[<->] (1.5,2.75)--(3,2.75) node[midway,above,font=\scriptsize] {$>h$};
+\draw[densely dotted,gray] (1.5,1.1)--(1.5,2.75);
+\end{tikzpicture}\\[2pt]
+\small 5. Внутренняя область $W^{\prime\prime}=U_1\sqcup U_2$; для $E_3$ отделены $U_2$ и $V_1$.
+\end{center}
+\[
+ -P_UBP_{W''}AP_{V_1}BP_V
+ =-P_UBP_{U_1}AP_{V_1}BP_V+E_3,
+\]
+где
+\[
+ E_3=-P_UBP_{U_2}AP_{V_1}BP_V,
+ \qquad \norm{E_3}\leq\norm{B}^2\varphi_A(h).
+\]
+Таким образом,
+\begin{equation}\label{eq:block}
+ \boxed{P_UBP_V=-P_UBP_{U_1}AP_{V_1}BP_V+E,\qquad
+ \norm{E}\leq3\norm{B}^2\varphi_A(h).}
+\end{equation}
+\begin{center}
+\begin{tikzpicture}[x=1.3cm,y=.9cm,>=Stealth,font=\small]
+\draw[->,gray] (-.2,0)--(7.9,0) node[right] {$d$};
+\foreach \x/\lab in {0/0,1.5/s_1,3/s_2,4.5/s_3,6/s_4,7.4/r} {
+ \draw[gray] (\x,.06)--(\x,-.06) node[below,font=\scriptsize] {$\lab$};
+}
+\fill[layerblue!8] (3,.2) rectangle (4.5,2.3);
+\draw[layerblue,line width=2pt] (1.5,1.85)--(4.5,1.85) node[midway,above=4pt] {$ U_1 $};
+\draw[layerblue,fill=white] (1.5,1.85) circle (2pt);
+\fill[layerblue] (4.5,1.85) circle (2pt);
+\draw[layerorange,line width=2pt] (3,0.75)--(6,0.75) node[midway,above=4pt] {$ V_1 $};
+\draw[layerorange,fill=white] (3,0.75) circle (2pt);
+\fill[layerorange] (6,0.75) circle (2pt);
+\end{tikzpicture}\\[2pt]
+\small 6. Слои главного блока перекрываются: $U_1\cap V_1=\{s_2<d\leq s_3\}$.
+\end{center}
+Каждый остаток содержит один блок оператора $A$ между
+областями, разделёнными расстоянием больше $h$; внешние
+множители оцениваются через $\norm{B}$.
+
+\begin{remark}
+Знак перед главным блоком в~\eqref{eq:block} отрицательный:
+он появляется при замене $P_{W'}=I-P_{(W')^c}$.
+Для дальнейшей оценки нормы этот знак несущественен.
+Зачёркнутая попытка разбиения из рукописи показана на схеме~3
+и не используется в доказательстве.
+\end{remark}
+
+\newpage
+\section{Завершение оценки и её смысл}
+\textit{Дополнение к рукописи.}
+Выберем $\eta$ так, чтобы
+$h<\eta<r/(4n-1)$, и для $j=0,\ldots,n-1$ положим
+\[
+ (s_{1,j},s_{2,j},s_{3,j},s_{4,j})
+       =(4j,4j+1,4j+2,4j+3)\eta.
+\]
+Все зазоры больше $h$, последняя граница меньше $r$.
+Слои $V_{1,j}=\{s_{2,j}<d\leq s_{4,j}\}$ попарно не пересекаются.
+Для каждого $j$ формула~\eqref{eq:block} даёт
+\[
+ P_UBP_V=-P_UBP_{U_{1,j}}AP_{V_{1,j}}BP_V+E_j,
+ \qquad \norm{E_j}\leq3\norm{B}^2\varphi_A(h).
+\]
+Усредним эти $n$ равенств. Именно в $\ell^1$ для любого $x$
+\[
+ \sum_{j=0}^{n-1}\norm{P_{V_{1,j}}BP_Vx}_1
+ \leq\norm{BP_Vx}_1\leq\norm{B}\,\norm{x}_1.
+\]
+Поэтому
+\[
+ \norm{P_UBP_Vx}_1
+ \leq\left(\frac{\norm{B}^2\norm{A}}{n}
+       +3\norm{B}^2\varphi_A(h)\right)\norm{x}_1.
+\]
+Переходя к норме оператора и супремуму по $U,V$, получаем
+\eqref{eq:inverse}. Если $\varphi_A(t)\to0$, сначала выбираем
+\emph{фиксированное} большое $n$, уменьшая первое слагаемое,
+а затем $t$, уменьшая второе. Отсюда $\varphi_{A^{-1}}(t)\to0$.
+
+\textbf{Что нужно запомнить.}
+Локальность обращения не означает конечный размер обратной маски
+и не даёт автоматически малой нормы $A^{-1}$. Даже у хорошо
+локализованного обратного оператора шум может сильно усиливаться.
+Практическую альтернативу прямому обращению см. у Гонсалеса--Вудса:
+винеровская фильтрация учитывает статистику шума
+\cite[\S\,5.8, с.~414--416]{GW2012}.
+Теоремы о проекциях и оценке $\varphi_{A^{-1}}$ относятся к лекции,
+а не к этому учебнику.
+
+\begin{thebibliography}{1}
+\bibitem{GW2012}
+Гонсалес~Р., Вудс~Р. \emph{Цифровая обработка изображений}.
+3-е изд., испр. и доп. М.: Техносфера, 2012. 1104~с.
+ISBN 978-5-94836-331-8.
+\end{thebibliography}
+\noindent\small В ссылках указаны печатные страницы книги;
+в имеющемся PDF номер страницы просмотрщика на единицу больше.
+
+\end{document}
